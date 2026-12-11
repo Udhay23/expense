@@ -30,7 +30,9 @@ button{cursor:pointer;border:0;background:none}
 </head>
 <body>
 <style>
-#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#app{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 6px)}
+html,body{overflow:hidden}
+#status.ok{display:none}
 #status{font-size:13px;color:var(--dim);padding:6px 16px;display:flex;gap:8px;align-items:center}
 #status i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
 #status.ok i{background:var(--in)}#status.warn i{background:var(--gold)}#status.warn{color:var(--ink)}
@@ -41,7 +43,7 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 .seg button{flex:1;padding:9px 6px;border-radius:9px;color:var(--dim);font-weight:500;font-size:14px;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 .empty{color:var(--dim);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:14px}
-#toast{position:fixed;left:50%;top:40px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;max-width:90%;text-align:center;z-index:5}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;max-width:90%;text-align:center;z-index:5}
 </style>
 <div id="app">
 <div id="status" role="status"><i></i><span id="statusText">Connecting to your storage…</span></div>
@@ -332,7 +334,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 <style>
 #gate{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 #gate h1{font-size:34px}#gate p{color:var(--dim);max-width:300px}
-#gateBtn{max-width:300px}#gateMsg{color:var(--gold);min-height:40px}
+#gateBtn{max-width:300px}
+#gate #gateMsg{color:var(--gold);min-height:44px;max-width:320px}
 </style>
 <div id="gate" hidden><h1>Expense Tracker</h1><p>Your private expense tracker.</p><button class="primary" id="gateBtn" hidden>Sign in with Google</button><p id="gateMsg">Loading…</p></div>
 <div id="toast" hidden role="status"></div>
@@ -438,10 +441,14 @@ async function boot(){
     if(!u){if(started){location.reload();return}$("#gateBtn").hidden=false;if(msg.textContent==="Loading…")msg.textContent="";return}
     if(started)return;started=true;gate.hidden=true;const ac=$("#acct");ac.hidden=false;ac.textContent="Signed in as "+(u.email||u.displayName||"your Google account")+".";$("#signOut").hidden=false;
     startOnline(fs,u.uid)});
+  const sameSite=FB.authDomain===host;
   $("#gateBtn").addEventListener("click",async()=>{msg.textContent="";const p=new fb.auth.GoogleAuthProvider();
     try{await auth.signInWithPopup(p)}catch(e){const c=(e&&e.code)||"";
-      if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){try{await auth.signInWithRedirect(p)}catch(e2){msg.textContent="Sign-in did not work ("+((e2&&e2.code)||"unknown")+")."}}
+      if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(c)){
+        if(sameSite){try{await auth.signInWithRedirect(p)}catch(e2){msg.textContent="Sign-in did not work ("+((e2&&e2.code)||"unknown")+")."}}
+        else msg.textContent="The browser blocked the sign-in window. Tap the button again. If it is blocked again, permit pop-up windows for this page."}
       else if(/unauthorized-domain/.test(c))msg.textContent="This web address is not approved for sign-in. Add "+host+" to the Authorized domains in Firebase Authentication.";
+      else if(/network-request-failed/.test(c))msg.textContent="No connection. Check the internet connection, then try again.";
       else if(!/popup-closed|cancelled-popup/.test(c))msg.textContent="Sign-in did not work ("+(c||"unknown")+"). Try again."}});
   $("#signOut").addEventListener("click",()=>auth.signOut());
 }
