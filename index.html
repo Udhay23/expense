@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Expenses">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
@@ -283,6 +283,7 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
     <button class="ghost" id="smpAdd">Add sample entries for 2 years</button>
     <button class="ghost danger" id="smpDel" hidden>Remove the sample entries</button>
     <button class="ghost danger" id="clrBtn">Delete all entries</button>
+    <p class="note" id="diag" style="font-size:11px;opacity:.6"></p>
     <div class="card stack" id="clrBox" hidden><div>This deletes all entries permanently. Type DELETE to confirm.</div><input class="field" id="clrIn" autocomplete="off" aria-label="Type DELETE"><div class="row"><button class="ghost" id="clrCancel" style="flex:1">Cancel</button><button class="ghost danger" id="clrGo" style="flex:1" disabled>Delete all</button></div></div>
   </div>
 </section>
@@ -645,6 +646,8 @@ function renderSetup(){
     h("button",{class:"sq danger","aria-label":"Delete "+c.name,title:delCat===c.id?"Tap again to delete":"Delete",onclick:()=>{if(S.cats.length<2){toast("Keep a minimum of 1 category.");return}if(delCat!==c.id){delCat=c.id;renderSetup();toast("Tap ✕ again to delete "+c.name+". Its entries stay.");return}S.cats=S.cats.filter(x=>x.id!==c.id);delCat=null;persistSettings();renderSetup()}},delCat===c.id?"?":"✕"),
     h("button",{class:"sq grip","aria-label":"Drag to move "+c.name+". You can also use the arrow keys.",onpointerdown:e=>startDrag(e,i),onkeydown:e=>{if(e.key==="ArrowUp"&&i>0){e.preventDefault();move(i,-1)}else if(e.key==="ArrowDown"&&i<S.cats.length-1){e.preventDefault();move(i,1)}}},"≡"))));
   const ns=all().filter(e=>e.m).length;$("#smpAdd").hidden=ns>0;$("#smpDel").hidden=!ns;$("#smpDel").textContent="Remove the "+ns.toLocaleString("en-IN")+" sample entries";
+  try{const st=getComputedStyle(document.documentElement),pr=h("div",{style:"position:fixed;top:0;height:env(safe-area-inset-top);width:0"}),pb=h("div",{style:"position:fixed;top:0;height:env(safe-area-inset-bottom);width:0"});document.body.append(pr,pb);
+    $("#diag").textContent="Display info: v3 · window "+innerWidth+"×"+innerHeight+" · screen "+screen.width+"×"+screen.height+" · app "+$("#app").offsetHeight+" · insets "+pr.offsetHeight+"/"+pb.offsetHeight+" · home-screen app: "+(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches?"yes":"no");pr.remove();pb.remove()}catch(e){}
   const lock=!S.canWrite;document.querySelectorAll("#v-setup button,#v-setup input,#v-setup select").forEach(el=>{if(lock)el.setAttribute("aria-disabled","true");else el.removeAttribute("aria-disabled")});
   $("#v-setup").style.opacity=lock?".55":"";$("#v-setup").style.pointerEvents=lock?"none":""}
 let dragging=false;
