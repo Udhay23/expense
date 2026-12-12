@@ -482,9 +482,9 @@ function persistSettings(){
 
 /* navigation */
 const VIEWS=["add","history","insights","setup","category"];let view="add";
-function route(){const v=location.hash.slice(1);view=VIEWS.includes(v)?v:"add";if(view==="category"&&!D.cat)view="insights";VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==view});
+function route(){const v=location.hash.slice(1),prev=view,m=$("#main");if(prev==="insights")I.scroll=m.scrollTop;view=VIEWS.includes(v)?v:"add";if(view==="category"&&!D.cat)view="insights";VIEWS.forEach(x=>{$("#v-"+x).hidden=x!==view});
   document.querySelectorAll("nav a").forEach(a=>a.dataset.v===(view==="category"?"insights":view)?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
-  if(view!=="add"&&F.editId)resetForm();if(view==="add")chipOrder=null;renderAll(true);$("#main").scrollTop=0}
+  if(view!=="add"&&F.editId)resetForm();if(view==="add")chipOrder=null;renderAll(true);m.scrollTop=prev==="category"&&view==="insights"?(I.scroll||0):0}
 function go(v){if(location.hash==="#"+v)route();else location.hash=v}
 function renderAll(force){openRow=null;
   const ae=document.activeElement;const typing=ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName);
@@ -572,7 +572,7 @@ function swipeRow(e,cls,style,label,kids){const W=92;
     dx=Math.max(-W,Math.min(W,base+d));row.style.transform="translateX("+dx+"px)"});
   const end=()=>{if(x0==null)return;x0=null;if(!drag)return;drag=false;row.style.transition="";const pos=dx<-W/2?-W:dx>W/2?W:0;row._pos=pos;row.style.transform=pos?"translateX("+pos+"px)":"";openRow=pos?row:null;if(pos>=0)row._disarm()};
   row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
-  row.addEventListener("click",ev=>{if(moved){moved=false;return}if(row._pos){closeOpen();return}editEntry(e)});
+  row.addEventListener("click",ev=>{if(moved){moved=false;return}if(row._pos){closeOpen();return}if(cls!=="entry")editEntry(e)});
   return wrap}
 
 /* history */
@@ -588,7 +588,7 @@ function renderHistory(){
     const lab=day===today()?"Today":day===ymd(addDays(new Date(),-1))?"Yesterday":d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"short",year:d.getFullYear()===new Date().getFullYear()?undefined:"numeric"});
     kids.push(h("div",{class:"dayHead"},h("span",{text:lab}),h("span",{class:"num",text:money(ds)})));
     for(const e of dayItems){const c=catOf(e.c);
-      kids.push(swipeRow(e,"entry","--c:"+c.color,c.name+" "+money(e.a)+". Tap to change. Slide left to delete.",[
+      kids.push(swipeRow(e,"entry","--c:"+c.color,c.name+" "+money(e.a)+". Slide right to change. Slide left to delete.",[
         h("span",{class:"ico",text:c.icon}),h("span",{class:"lead"},h("b",{text:c.name})),h("span",{class:"a"+(e.cr?" in":""),text:(e.cr?"+":"")+money(e.a)}),
         h("small",{text:e.n||(e.cr?"Money received":"")}),h("small",{class:"tm",text:new Date(e.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})})]))}};
   for(const e of list.slice(0,H.limit)){if(e.d!==day){flush();day=e.d;dayItems=[]}dayItems.push(e)}flush();
@@ -647,7 +647,7 @@ function renderSetup(){
     h("button",{class:"sq grip","aria-label":"Drag to move "+c.name+". You can also use the arrow keys.",onpointerdown:e=>startDrag(e,i),onkeydown:e=>{if(e.key==="ArrowUp"&&i>0){e.preventDefault();move(i,-1)}else if(e.key==="ArrowDown"&&i<S.cats.length-1){e.preventDefault();move(i,1)}}},"≡"))));
   const ns=all().filter(e=>e.m).length;$("#smpAdd").hidden=ns>0;$("#smpDel").hidden=!ns;$("#smpDel").textContent="Remove the "+ns.toLocaleString("en-IN")+" sample entries";
   try{const st=getComputedStyle(document.documentElement),pr=h("div",{style:"position:fixed;top:0;height:env(safe-area-inset-top);width:0"}),pb=h("div",{style:"position:fixed;top:0;height:env(safe-area-inset-bottom);width:0"});document.body.append(pr,pb);
-    $("#diag").textContent="Display info: v3 · window "+innerWidth+"×"+innerHeight+" · screen "+screen.width+"×"+screen.height+" · app "+$("#app").offsetHeight+" · insets "+pr.offsetHeight+"/"+pb.offsetHeight+" · home-screen app: "+(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches?"yes":"no");pr.remove();pb.remove()}catch(e){}
+    $("#diag").textContent="Display info: v4 · window "+innerWidth+"×"+innerHeight+" · screen "+screen.width+"×"+screen.height+" · app "+$("#app").offsetHeight+" · insets "+pr.offsetHeight+"/"+pb.offsetHeight+" · home-screen app: "+(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches?"yes":"no");pr.remove();pb.remove()}catch(e){}
   const lock=!S.canWrite;document.querySelectorAll("#v-setup button,#v-setup input,#v-setup select").forEach(el=>{if(lock)el.setAttribute("aria-disabled","true");else el.removeAttribute("aria-disabled")});
   $("#v-setup").style.opacity=lock?".55":"";$("#v-setup").style.pointerEvents=lock?"none":""}
 let dragging=false;
