@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" id="tc" content="#000000">
+<script>(function(){function show(m){try{var d=document.getElementById("bootErr");if(!d){d=document.createElement("div");d.id="bootErr";d.style.cssText="position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99999;background:#fff;color:#000;border:2px solid #c00;border-radius:8px;padding:10px;font:13px/1.4 -apple-system,system-ui,sans-serif;white-space:pre-wrap;word-break:break-word";d.onclick=function(){d.remove()};(document.body||document.documentElement).appendChild(d)}d.textContent="The app found a fault. Send this text to Claude. Tap to close.\n"+m}catch(e){}}
+addEventListener("error",function(e){if(e&&e.message&&e.message!=="Script error.")show(e.message+" (line "+e.lineno+":"+e.colno+")")});
+addEventListener("unhandledrejection",function(e){var r=e&&e.reason;show(String(r&&(r.code||r.message)||r))})})()</script>
 <script>try{var t=localStorage.getItem("exp.theme")||"midnight";if(t==="auto")t=matchMedia("(prefers-color-scheme: light)").matches?"slate":"midnight";document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -41,15 +44,17 @@ button{cursor:pointer;border:0;background:none}
 html,body{overflow:hidden}
 #status.ok{display:none}
 #upd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 16px 8px;padding:8px 8px 8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px}
-#updBtn{background:var(--gold);color:var(--onacc);font-weight:700;border-radius:8px;padding:7px 14px}
+#updBtn,#bkGo{background:var(--gold);color:var(--onacc);font-weight:700;border-radius:8px;padding:7px 14px}
+#bk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 16px 8px;padding:8px 8px 8px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:13px}
+.bkb{display:flex;gap:4px;flex:none}#bkLater{color:var(--dim);padding:7px 8px;font-size:13px}
 #status{font-size:13px;color:var(--dim);padding:6px 16px;display:flex;gap:8px;align-items:center}
 #status i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}
 #status.ok i{background:var(--in)}#status.warn i{background:var(--gold)}#status.warn{color:var(--ink)}
 main{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 16px}
 .view{display:flex;flex-direction:column;gap:14px;min-height:100%}
-h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
-.seg{display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:12px}
-.seg button{flex:1;padding:9px 6px;border-radius:9px;color:var(--dim);font-weight:500;font-size:14px;white-space:nowrap}
+h1{font:700 22px/1.15 var(--disp);letter-spacing:-.01em}
+.seg{display:flex;gap:6px;background:var(--panel);padding:4px;border-radius:10px}
+.seg button{flex:1;padding:8px 6px;border-radius:7px;color:var(--dim);font-weight:500;font-size:14px;white-space:nowrap}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 .empty{color:var(--dim);text-align:center;padding:36px 12px;border:1px dashed var(--line);border-radius:14px}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 44px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:600;font-size:14px;max-width:90%;text-align:center;z-index:5}
@@ -57,6 +62,7 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 <div id="app">
 <div id="status" role="status"><i></i><span id="statusText">Connecting to your storage…</span></div>
 <div id="upd" hidden><span>A new version is ready.</span><button id="updBtn">Update</button></div>
+<div id="bk" hidden><span id="bkT"></span><span class="bkb"><button id="bkLater">Later</button><button id="bkGo">Export</button></span></div>
 <main id="main">
 
 <!-- ADD -->
@@ -79,9 +85,9 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #pad button{background:var(--panel);border-radius:14px;padding:9px 0;font:500 22px var(--disp)}
 #pad button:active{background:var(--raise)}
-.primary{background:var(--gold);color:var(--onacc);font-weight:700;border-radius:14px;padding:15px;width:100%;font-size:17px}
+.primary{background:var(--gold);color:var(--onacc);font-weight:700;border-radius:10px;padding:14px;width:100%;font-size:16px}
 .primary:disabled{background:var(--raise);color:var(--dim);cursor:not-allowed}
-.ghost{border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:500}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:11px 14px;font-weight:500}
 .danger{color:var(--bad)}
 </style>
 <style>
@@ -111,11 +117,16 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 #pad button{border-radius:12px;background:var(--panel);padding:0;font:500 clamp(21px,3.4vh,28px) var(--disp)}
 #v-add .primary{border-radius:10px;padding:14px;font-size:16px}
 #v-add .ghost{border-radius:10px}
+#todayLine{font-size:12px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+#sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px -16px -2px;padding:0 16px;flex:none}
+#sug::-webkit-scrollbar{display:none}
+.sg{flex:none;font-size:12.5px;padding:6px 10px;border-radius:8px;border:1px dashed var(--line);color:var(--dim);max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.primary.done,.primary.done:disabled{background:var(--in);color:#04160d;transition:background .15s}
 </style>
 <section class="view" id="v-add" hidden>
   <h1 id="addTitle" hidden>Change entry</h1>
   <div id="amtBox">
-    <div id="amtHead"><span class="cap" id="amtLabel">Amount spent</span><div class="seg" id="typeSeg" hidden><button data-cr="0" aria-pressed="true">Spent</button><button data-cr="1" aria-pressed="false">Received</button></div></div>
+    <div id="amtHead"><span class="cap" id="amtLabel">Amount spent</span><span id="todayLine"></span><div class="seg" id="typeSeg" hidden><button data-cr="0" aria-pressed="true">Spent</button><button data-cr="1" aria-pressed="false">Received</button></div></div>
     <div id="amt">0</div>
   </div>
   <div id="catWrap"><div id="chips"></div></div>
@@ -123,9 +134,9 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
     <div class="frow"><div id="dateCtl"><div class="seg" id="daySeg" style="flex:none"><button data-d="0">Today</button><button data-d="1">Yesterday</button></div><input class="field" type="date" id="fDate" aria-label="Date"></div></div>
     <div class="frow"><input class="field" id="fNote" type="text" maxlength="80" placeholder="Add a note (optional)" aria-label="Note" autocomplete="off"></div>
   </div>
+  <div id="sug" hidden></div>
   <div id="pad"></div>
   <button class="primary" id="saveBtn" disabled>Save</button>
-  <div class="row" id="editRow" hidden><button class="ghost" id="cancelEdit" style="flex:1">Cancel</button><button class="ghost danger" id="delEdit" style="flex:1">Delete</button></div>
 </section>
 
 <!-- HISTORY -->
@@ -163,11 +174,15 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 #histList .entry .ico{background:none;width:30px;height:38px;font-size:23px;border-radius:0}
 #histList .entry .a{font-size:16px}
 #histList .entry .tm{font-size:11px;color:var(--mute)}
-.dayHead{font-size:11px}
+.dayHead{font-size:11px;letter-spacing:.1em}
+#histFind{display:grid;grid-template-columns:1fr auto;gap:8px}
+#histFind .field{padding:8px 10px;font-size:16px;border-color:transparent;min-width:0}
+#hcat{max-width:150px}
 </style>
 <section class="view" id="v-history" hidden>
   <h1>History</h1>
   <div class="seg" id="histSeg"><button data-r="today">Today</button><button data-r="week">This week</button><button data-r="month">This month</button><button data-r="all">All</button></div>
+  <div id="histFind"><input class="field" id="hq" type="search" placeholder="Search notes or amounts" aria-label="Search entries" autocomplete="off"><select class="field" id="hcat" aria-label="Show one category"></select></div>
   <button id="histChip" hidden></button>
   <div id="histList"></div>
   <div id="histTotal"><span>Spent <small id="histInv"></small></span><b id="histSum" class="num">0</b></div>
@@ -175,7 +190,7 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 
 <!-- INSIGHTS -->
 <style>
-.card{background:var(--panel);border-radius:16px;padding:16px}
+.card{background:var(--panel);border-radius:12px;padding:16px}
 .card h2{font:500 13px var(--body);color:var(--dim);margin-bottom:4px}
 .big{font:700 34px/1.1 var(--disp);font-variant-numeric:tabular-nums}
 .sub{color:var(--dim);font-size:14px;margin-top:6px}.sub b{color:var(--gold);font-family:var(--disp)}
@@ -207,7 +222,7 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 #yearBars{height:96px;margin-top:6px}
 /* roomier, flat category list */
 #v-insights{gap:14px}
-#insCatCard h2{font:500 11px var(--body);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--line);margin-top:4px}
+#insCatCard h2{font:600 11px var(--body);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;padding-bottom:8px;border-bottom:1px solid var(--line);margin-top:4px}
 #insCats .catRow{padding:12px 0;gap:8px 10px}
 #insCats .catRow .nm{font-weight:500;font-size:15px}
 #insCats .catRow .am{font:600 15px var(--body);font-variant-numeric:tabular-nums}
@@ -222,7 +237,7 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 #insInv{text-align:right;flex:none}#insInv .il{font-size:11px;color:var(--dim)}#invT{font:700 14.5px var(--disp);font-variant-numeric:tabular-nums;line-height:1.3}#invD{font-size:11.5px;min-height:15px}#invD .up{color:var(--bad)}#invD .down{color:var(--in)}
 #ringN.pc{font-size:11.5px}
 #invD.up{color:var(--bad)}#invD.down{color:var(--in)}
-.invHead{font:500 11px var(--body);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;padding:14px 0 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.invHead{font:600 11px var(--body);color:var(--dim);letter-spacing:.1em;text-transform:uppercase;padding:14px 0 8px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
 .invHead b{color:var(--ink);font:600 13px var(--body);letter-spacing:0}
 #insCats .catRow .nm small{font:500 11px var(--body);margin-left:8px;white-space:nowrap}
 </style>
@@ -264,11 +279,11 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 <!-- SETUP -->
 <style>
 #themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-#themes button{border-radius:10px;border:2px solid transparent;padding:0 0 5px;font-size:11px;color:var(--dim);overflow:hidden;background:var(--panel)}
+#themes button{border-radius:10px;border:2px solid transparent;padding:0 0 5px;font-size:11px;color:var(--dim);overflow:hidden;background:var(--bg)}
 #themes button[aria-pressed="true"]{border-color:var(--gold);color:var(--ink)}
 #themes .pv{display:flex;align-items:flex-end;gap:3px;height:34px;padding:6px;margin-bottom:4px}
 #themes .pv i{flex:1;border-radius:2px}
-.lab{color:var(--dim);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-top:6px}
+.lab{color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;margin-top:8px}
 .catEdit{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;padding:5px 0;transition:transform .12s;background:var(--bg)}
 .catEdit.drag{transition:none;position:relative;z-index:2;box-shadow:0 6px 18px #000c;border-radius:10px}
 .grip{touch-action:none;cursor:grab;font-size:20px;color:var(--dim);width:44px}
@@ -290,40 +305,69 @@ h1{font:700 26px/1.1 var(--disp);letter-spacing:-.01em}
 .sq{width:36px;height:40px;border-radius:9px;background:var(--panel);font-size:16px}
 .sq:disabled{opacity:.3}
 .sw{width:22px;height:40px;border-radius:7px;background:var(--c)}
-.note{color:var(--dim);font-size:14px}
+.note{color:var(--dim);font-size:13px;line-height:1.4}
 #exportOut{width:100%;height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12px ui-monospace,monospace}
 .stack{display:flex;flex-direction:column;gap:10px}
+.grp{background:var(--panel);border-radius:12px;overflow:hidden}
+.grow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:8px 14px;text-align:left;font-size:15px}
+.grow+.grow,.gpad+.grow{border-top:1px solid var(--line)}
+.grow>i{font-style:normal;color:var(--mute);font-size:18px}
+.gpad{padding:12px}
+.inl{background:none;border:0;text-align:right;text-align-last:right;font-size:16px;color:var(--ink);max-width:56%;min-width:0;padding:6px 0}
+.inl:focus{outline:0}.grow:focus-within{box-shadow:inset 2px 0 0 var(--gold)}
+.seg.sm{padding:3px;border-radius:8px;background:var(--bg);flex:none}
+.seg.sm button{padding:5px 10px;font-size:13px;border-radius:6px;flex:none}
+#adv summary{color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:8px 0 10px;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+#adv summary::-webkit-details-marker{display:none}
+#adv summary::after{content:"›";font-size:16px;letter-spacing:0;transition:transform .15s}
+#adv[open] summary::after{transform:rotate(90deg)}
+#v-setup.lock [data-net]{opacity:.5;pointer-events:none}
+:root[data-theme="slate"] .grp,:root[data-theme="sage"] .grp{box-shadow:0 0 0 1px var(--line)}
 </style>
 <section class="view" id="v-setup" hidden>
   <h1>Setup</h1>
-  <div class="lab">Theme</div>
-  <div id="themes"></div>
-  <div class="lab">Currency</div>
-  <select class="field" id="curSel" aria-label="Currency"></select>
-  <div class="lab">Monthly budget</div>
-  <input class="field" id="budIn" inputmode="decimal" placeholder="No budget" aria-label="Monthly budget amount" autocomplete="off">
+  <div class="lab">Appearance</div>
+  <div class="grp">
+    <div class="gpad"><div id="themes"></div></div>
+    <div class="grow"><span>Text size</span><div class="seg sm" id="fsSeg"><button data-f="s">Small</button><button data-f="n">Normal</button><button data-f="l">Large</button></div></div>
+  </div>
+  <div class="lab">Money</div>
+  <div class="grp" data-net>
+    <label class="grow" for="curSel"><span>Currency</span><select id="curSel" class="inl" aria-label="Currency"></select></label>
+    <label class="grow" for="budIn"><span>Monthly budget</span><input id="budIn" class="inl" inputmode="decimal" placeholder="No budget" aria-label="Monthly budget amount" autocomplete="off"></label>
+  </div>
   <p class="note">Insights shows the budget for each month. Investment categories are not counted.</p>
   <div class="lab">Categories</div>
-  <p class="note">Tap a category to change its icon, name or colour. Drag the ≡ handle to change the order.</p>
-  <div id="catEditList"></div>
-  <button class="ghost" id="addCat">Add a category</button>
-  <div class="lab">Your data</div>
-  <p class="note" id="acct" hidden></p>
-  <button class="ghost" id="signOut" hidden>Sign out</button>
-  <button class="ghost" id="reloadBtn">Reload the app</button>
-  <p class="note" id="storeNote"></p>
-  <div class="stack">
-    <button class="ghost" id="expBtn">Export all entries to CSV</button>
-    <div id="expBox" class="stack" hidden><textarea id="exportOut" readonly aria-label="CSV text"></textarea><button class="ghost" id="copyCsv">Copy the CSV text</button></div>
-    <label class="ghost" for="impFile" style="text-align:center;cursor:pointer">Import entries from a CSV file</label>
-    <input type="file" id="impFile" accept=".csv,text/csv,text/plain" hidden>
-    <div class="card stack" id="impBox" hidden><div id="impMsg"></div><div class="row"><button class="ghost" id="impCancel" style="flex:1">Cancel</button><button class="primary" id="impGo" style="flex:1;padding:11px">Import</button></div></div>
-    <button class="ghost" id="smpAdd">Add sample entries for 2 years</button>
-    <button class="ghost danger" id="smpDel" hidden>Remove the sample entries</button>
-    <button class="ghost danger" id="clrBtn">Delete all entries</button>
-    <p class="note" id="diag" style="font-size:11px;opacity:.6"></p>
-    <div class="card stack" id="clrBox" hidden><div>This deletes all entries permanently. Type DELETE to confirm.</div><input class="field" id="clrIn" autocomplete="off" aria-label="Type DELETE"><div class="row"><button class="ghost" id="clrCancel" style="flex:1">Cancel</button><button class="ghost danger" id="clrGo" style="flex:1" disabled>Delete all</button></div></div>
+  <p class="note">Tap a category to change it. Drag the ≡ handle to change the order.</p>
+  <div id="catEditList" data-net></div>
+  <button class="ghost" id="addCat" data-net>Add a category</button>
+  <div class="lab">Data</div>
+  <div class="grp">
+    <button class="grow" id="expBtn"><span>Export all entries to CSV</span><i>›</i></button>
+    <label class="grow" for="impFile" data-net style="cursor:pointer"><span>Import entries from a CSV file</span><i>›</i></label>
+    <div class="grow"><span>Backup reminder each month</span><div class="seg sm" id="bkSeg"><button data-b="1">On</button><button data-b="0">Off</button></div></div>
   </div>
+  <input type="file" id="impFile" accept=".csv,text/csv,text/plain" hidden>
+  <div id="expBox" class="stack" hidden><textarea id="exportOut" readonly aria-label="CSV text"></textarea><button class="ghost" id="copyCsv">Copy the CSV text</button></div>
+  <div class="card stack" id="impBox" hidden><div id="impMsg"></div><div class="row"><button class="ghost" id="impCancel" style="flex:1">Cancel</button><button class="primary" id="impGo" style="flex:1;padding:11px">Import</button></div></div>
+  <p class="note" id="storeNote"></p>
+  <div class="lab">Account</div>
+  <div class="grp">
+    <div class="grow"><span id="acct">Not signed in. The data is on this device.</span></div>
+    <button class="grow" id="signOut" hidden><span>Sign out</span><i>›</i></button>
+    <button class="grow" id="reloadBtn"><span>Reload the app</span><i>›</i></button>
+  </div>
+  <details id="adv"><summary>Advanced</summary>
+    <div class="stack">
+      <div class="grp" data-net>
+        <button class="grow" id="smpAdd"><span>Add sample entries for 2 years</span><i>›</i></button>
+        <button class="grow danger" id="smpDel" hidden>Remove the sample entries</button>
+        <button class="grow danger" id="clrBtn"><span>Delete all entries</span><i>›</i></button>
+      </div>
+      <div class="card stack" id="clrBox" hidden><div>This deletes all entries permanently. Type DELETE to confirm.</div><input class="field" id="clrIn" autocomplete="off" aria-label="Type DELETE"><div class="row"><button class="ghost" id="clrCancel" style="flex:1">Cancel</button><button class="ghost danger" id="clrGo" style="flex:1" disabled>Delete all</button></div></div>
+      <p class="note" id="diag" style="font-size:11px;opacity:.7"></p>
+    </div>
+  </details>
 </section>
 </main>
 
@@ -378,6 +422,18 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;st
 #gate #gateMsg{color:var(--gold);min-height:44px;max-width:320px}
 </style>
 <div id="gate" hidden><h1>Expense Tracker</h1><p>Your private expense tracker.</p><button class="primary" id="gateBtn" hidden>Sign in with Google</button><p id="gateMsg">Loading…</p></div>
+<style>
+#onb{position:fixed;inset:0;background:var(--bg);z-index:15;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 24px) 16px 24px}
+#onbBox{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
+#onbBox h2{font:700 24px/1.15 var(--disp)}
+#onbBox .grow[aria-pressed="true"]{background:var(--raise)}#onbBox .grow>i{color:var(--gold);font-size:13px;font-weight:600}
+#onbBud{font-size:20px;padding:14px}
+</style>
+<div id="onb" hidden><div id="onbBox" role="dialog" aria-modal="true" aria-labelledby="onbH">
+  <div class="cap" id="onbStep">Step 1 of 3</div><h2 id="onbH"></h2><p class="note" id="onbP"></p>
+  <div id="onbBody"></div>
+  <div class="row"><button class="ghost" id="onbBack" style="flex:1" hidden>Back</button><button class="primary" id="onbNext" style="flex:2">Next</button></div>
+</div></div>
 <div id="toast" hidden role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/12.10.0/firebase-app-compat.js"></script>
@@ -444,9 +500,9 @@ if(typeof module!=="undefined")module.exports={fmtMoney,periodRange,parseCSV,imp
 if(typeof document!=="undefined")(function(){
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){const e=document.createElement(tag);for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else if(k==="style")e.style.cssText=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e}
-const S={cur:"INR",cats:DEFAULT_CATS.map(c=>({...c})),months:{},mode:"connecting",canWrite:false,budget:0,budgetOn:"all",theme:"midnight"};
+const S={cur:"INR",cats:DEFAULT_CATS.map(c=>({...c})),months:{},mode:"connecting",canWrite:false,canAdd:false,offline:false,pending:false,budget:0,budgetOn:"all",theme:"midnight"};
 const LKEY="selavu.v1";
-let db=null,settingsRef=null,monthsCol=null,gotS=false,gotM=false,settingsBusy=0;
+let db=null,settingsRef=null,monthsCol=null,gotS=false,gotM=false,settingsBusy=0,FV=null;
 const dirty={},queues={};
 const THEMES=[["midnight","Midnight","#000","#15141a","#f2b233"],["graphite","Graphite","#0f1115","#252932","#5b9dff"],["navy","Navy","#081022","#1a2644","#35c9b8"],["nebula","Nebula","#0c0a14","#231d38","#a78bfa"],["auto","Automatic","linear-gradient(90deg,#000 50%,#f1f3f7 50%)","#8b8f98","#f2b233"],["slate","Slate","#f1f3f7","#d3d9e3","#2c5fd3"],["sage","Sage","#f0f4f0","#cfdad1","#1d7a5b"]];
 function applyTheme(t){if(!THEMES.some(x=>x[0]===t))t="midnight";S.theme=t;const r=t==="auto"?(matchMedia("(prefers-color-scheme: light)").matches?"slate":"midnight"):t;
@@ -455,6 +511,13 @@ function applyTheme(t){if(!THEMES.some(x=>x[0]===t))t="midnight";S.theme=t;const
 try{S.theme=localStorage.getItem("exp.theme")||"midnight"}catch(e){}
 applyTheme(S.theme);
 matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{if(S.theme==="auto")applyTheme("auto")});
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const FS={s:.92,n:1,l:1.1};let fs=FS[LS.get("exp.fs")]?LS.get("exp.fs"):"n";
+function applyFs(){const z=FS[fs]||1;["#main","#sheet","#editSheet","#onbBox"].forEach(q=>{const el=$(q);if(el)el.style.zoom=z===1?"":String(z)})}
+const bkOn=()=>LS.get("exp.bk")!=="0";
+function checkBackup(){const n=all().filter(e=>!e.m).length,now=Date.now(),at=+LS.get("exp.bkAt")||0,nag=+LS.get("exp.bkNag")||0,D30=30*864e5;
+  const show=bkOn()&&n>=10&&now-at>D30&&now-nag>7*864e5;$("#bk").hidden=!show;
+  if(show)$("#bkT").textContent=at?"Your last CSV backup was "+Math.floor((now-at)/864e5)+" days ago.":"You have no CSV backup of your entries."}
 const money=n=>fmtMoney(n,S.cur);
 const invIds=()=>new Set(S.cats.filter(c=>c.inv).map(c=>c.id));
 const all=()=>Object.values(S.months).flat();
@@ -464,17 +527,18 @@ let toastT;function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=fa
 
 /* storage */
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({cur:S.cur,cats:S.cats,months:S.months,budget:S.budget,budgetOn:S.budgetOn}))}catch(e){}}
-function startLocal(){S.mode="local";try{const d=JSON.parse(localStorage.getItem(LKEY)||"null");if(d){if(d.cur)S.cur=d.cur;if(Array.isArray(d.cats))S.cats=d.cats;if(d.months)S.months=d.months;S.budget=+d.budget||0;S.budgetOn=d.budgetOn==="other"?"other":"all"}}catch(e){}S.canWrite=true;chipOrder=null;status();renderAll(true)}
+function startLocal(){S.mode="local";try{const d=JSON.parse(localStorage.getItem(LKEY)||"null");if(d){if(d.cur)S.cur=d.cur;if(Array.isArray(d.cats))S.cats=d.cats;if(d.months)S.months=d.months;S.budget=+d.budget||0;S.budgetOn=d.budgetOn==="other"?"other":"all"}}catch(e){}S.canWrite=true;S.canAdd=true;chipOrder=null;status();renderAll(true);checkBackup()}
 function status(){const el=$("#status"),tx=$("#statusText");el.className="";
-  if(S.mode==="online"){el.className="ok";tx.textContent="Saved online to your account"}
-  else if(S.mode==="local"){el.className="warn";tx.textContent="Saved on this device only. Export a CSV backup regularly."}
-  else if(S.mode==="stalled"){el.className="warn";tx.textContent="No connection to your storage. You cannot save until the connection returns."}
+  const off=S.mode!=="local"&&S.mode!=="lost"&&(S.mode==="stalled"||S.offline||navigator.onLine===false);
+  if(S.mode==="local"){el.className="warn";tx.textContent="Saved on this device only. Export a CSV backup regularly."}
   else if(S.mode==="lost"){el.className="warn";tx.textContent=S.err==="permission-denied"?"The storage refused access. Sign out, then sign in again.":"The connection to your storage stopped. Open the page again to save entries."}
+  else if(off){el.className="warn";tx.textContent="No connection to your storage. You cannot save until the connection returns."}
+  else if(S.mode==="online"){el.className="ok";tx.textContent="Saved online to your account"}
   else tx.textContent="Connecting to your storage…";
-  $("#storeNote").textContent=S.mode==="online"?"Your entries are saved online in your account. Other users of the app cannot read them.":S.mode==="local"?"Your entries are saved only in this browser. If you clear the browser data, the entries are deleted.":"Storage is not connected yet.";
+  $("#storeNote").textContent=S.mode==="local"?"Your entries are saved only in this browser. If you clear the browser data, the entries are deleted.":off?"No connection. Setup changes, import and export of new data need a connection.":S.mode==="online"?"Your entries are saved online in your account. Other users of the app cannot read them.":"Storage is not connected yet.";
   updateSave()}
 function applySettings(d){if(!d)return;if(d.theme&&d.theme!==S.theme)applyTheme(d.theme);if(d.cur&&CURS[d.cur])S.cur=d.cur;S.budget=Math.max(0,+d.budget||0);S.budgetOn=d.budgetOn==="other"?"other":"all";if(Array.isArray(d.cats)&&d.cats.length)S.cats=d.cats.map(c=>({id:String(c.id),name:String(c.name||""),icon:String(c.icon||""),color:String(c.color||COLORS[0]),inv:!!c.inv}))}
-function onErr(e){S.err=e&&e.code;S.mode="lost";S.canWrite=false;status()}
+function onErr(e){S.err=e&&e.code;S.mode="lost";S.canWrite=false;S.canAdd=false;status()}
 const FB={apiKey:"AIzaSyCELTB3e_pIxG2l9Hu20ydutY-lDAq_u2Q",authDomain:"expense-e1f3a.firebaseapp.com",projectId:"expense-e1f3a",storageBucket:"expense-e1f3a.firebasestorage.app",messagingSenderId:"497470109677",appId:"1:497470109677:web:76794c3c555761d8d499e4"};
 async function boot(){
   const fb=window.firebase,gate=$("#gate"),msg=$("#gateMsg");
@@ -482,12 +546,12 @@ async function boot(){
   gate.hidden=false;
   if(!fb||!fb.auth||!fb.firestore){msg.textContent="The app cannot load the sign-in service. Check the internet connection, then open the page again.";return}
   const host=location.hostname;if(/\.web\.app$|\.firebaseapp\.com$/.test(host))FB.authDomain=host;
-  fb.initializeApp(FB);const auth=fb.auth(),fs=fb.firestore();
+  fb.initializeApp(FB);const auth=fb.auth(),fs=fb.firestore();FV=fb.firestore.FieldValue;
   try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
   let started=false;
   auth.onAuthStateChanged(u=>{
     if(!u){if(started){location.reload();return}$("#gateBtn").hidden=false;if(msg.textContent==="Loading…")msg.textContent="";return}
-    if(started)return;started=true;gate.hidden=true;const ac=$("#acct");ac.hidden=false;ac.textContent="Signed in as "+(u.email||u.displayName||"your Google account")+".";$("#signOut").hidden=false;
+    if(started)return;started=true;gate.hidden=true;const ac=$("#acct");ac.textContent="Signed in as "+(u.email||u.displayName||"your Google account")+".";$("#signOut").hidden=false;
     startOnline(fs,u.uid)});
   const sameSite=FB.authDomain===host;
   $("#gateBtn").addEventListener("click",async()=>{msg.textContent="";const p=new fb.auth.GoogleAuthProvider();
@@ -500,7 +564,7 @@ async function boot(){
       else if(!/popup-closed|cancelled-popup/.test(c))msg.textContent="Sign-in did not work ("+(c||"unknown")+"). Try again."}});
   $("#signOut").addEventListener("click",()=>auth.signOut());
 }
-const VER="v8";
+const VER="v10";
 let updAt=0;
 async function checkUpdate(){if(location.protocol==="file:"||Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=/const VER="v(\d+)"/.exec(await r.text());
@@ -512,14 +576,20 @@ function startOnline(fs,uid){
   checkUpdate();document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkUpdate()});
   const stall=setTimeout(()=>{if(S.mode==="connecting"){S.mode="stalled";status()}},10000);
   settingsRef=fs.doc("users/"+uid+"/app/settings");monthsCol=fs.collection("users/"+uid+"/months");
-  const check=()=>{if(gotS&&gotM&&S.mode!=="lost"){clearTimeout(stall);if(S.mode!=="online"){S.mode="online";S.canWrite=true;status()}}};
+  const check=()=>{if(gotS&&gotM&&S.mode!=="lost"){clearTimeout(stall);S.mode="online";S.canWrite=!S.offline;S.canAdd=S.canWrite;status()}};
   const opt={includeMetadataChanges:true};
-  settingsRef.onSnapshot(opt,snap=>{if(!settingsBusy&&snap.exists)applySettings(snap.data());if(!snap.metadata.fromCache)gotS=true;check();renderAll()},onErr);
+  settingsRef.onSnapshot(opt,snap=>{if(!settingsBusy&&snap.exists)applySettings(snap.data());if(!snap.metadata.fromCache){gotS=true;if(!snap.exists)firstUse()}check();renderAll()},onErr);
   monthsCol.onSnapshot(opt,q=>{const seen=new Set();
     q.docs.forEach(doc=>{seen.add(doc.id);if(dirty[doc.id])return;const it=(doc.data()||{}).items;S.months[doc.id]=Array.isArray(it)?it.map(x=>({...x})):[]});
-    if(!q.metadata.fromCache){for(const k of Object.keys(S.months))if(!seen.has(k)&&!dirty[k])delete S.months[k];if(!gotM)chipOrder=null;gotM=true}
-    check();renderAll()},onErr);
+    if(!q.metadata.fromCache){for(const k of Object.keys(S.months))if(!seen.has(k)&&!dirty[k])delete S.months[k];if(!gotM){chipOrder=null;setTimeout(checkBackup,1500)}gotM=true}
+    S.offline=gotM&&q.metadata.fromCache;S.pending=!!q.metadata.hasPendingWrites;
+    check();status();renderAll()},onErr);
+  window.addEventListener("online",status);window.addEventListener("offline",status);
 }
+/* one entry: saved with the whole month, as in v8; needs the connection */
+function entryOp(key,add,remove){
+  if(S.mode==="local"){saveLocal();return Promise.resolve(true)}
+  return persistMonth(key)}
 function persistMonth(key){
   if(S.mode==="local"){saveLocal();return Promise.resolve(true)}
   dirty[key]=(dirty[key]||0)+1;
@@ -560,16 +630,22 @@ function calcOrder(){const from=ymd(addDays(new Date(),-30)),n={};all().forEach(
   chipOrder=S.cats.map((c,i)=>[c.id,n[c.id]||0,i]).sort((x,y)=>y[1]-x[1]||x[2]-y[2]).map(x=>x[0])}
 function renderChips(){if(!chipOrder)calcOrder();const ix=c=>{const i=chipOrder.indexOf(c.id);return i<0?999:i};const list=[...S.cats].sort((x,y)=>ix(x)-ix(y));
   if(!F.picked||!S.cats.some(c=>c.id===F.cat))F.cat=list[0]?list[0].id:null;
-  $("#chips").replaceChildren(...list.map(c=>h("button",{class:"chip","aria-pressed":String(c.id===F.cat),style:"--c:"+c.color,onclick:()=>{F.cat=c.id;F.picked=true;renderChips()}},h("span",{text:c.icon}),h("span",{text:c.name}))));const on=$("#chips [aria-pressed=true]");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"nearest"})}
-function updateSave(){const b=$("#saveBtn");const n=parseFloat(F.amt);b.disabled=!(S.canWrite&&n>0&&F.cat);b.textContent=F.editId?"Save changes":S.canWrite?"Save":"Waiting for storage…"}
+  $("#chips").replaceChildren(...list.map(c=>h("button",{class:"chip","aria-pressed":String(c.id===F.cat),style:"--c:"+c.color,onclick:()=>{F.cat=c.id;F.picked=true;renderChips()}},h("span",{text:c.icon}),h("span",{text:c.name}))));const on=$("#chips [aria-pressed=true]");if(on&&on.scrollIntoView)on.scrollIntoView({block:"nearest",inline:"nearest"});renderSug()}
+function renderSug(){const q=F.note.trim().toLowerCase(),from=ymd(addDays(new Date(),-365)),m=new Map();
+  all().forEach(e=>{if(e.c!==F.cat||!e.n||e.d<from)return;const k=e.n.trim(),lk=k.toLowerCase();if(!k)return;const o=m.get(lk)||{n:k,c:0,t:0};o.c++;if(e.t>o.t){o.t=e.t;o.n=k}m.set(lk,o)});
+  const list=[...m.values()].filter(o=>o.n.toLowerCase()!==q&&(!q||o.n.toLowerCase().includes(q))).sort((x,y)=>y.c-x.c||y.t-x.t).slice(0,6);
+  const box=$("#sug");box.hidden=!list.length;box.replaceChildren(...list.map(o=>h("button",{class:"sg","aria-label":"Use the note "+o.n,onclick:()=>{F.note=o.n;$("#fNote").value=o.n;renderSug()}},o.n)))}
+function renderToday(){const inv=invIds(),t=today();let a=0,b=0;(S.months[t.slice(0,7)]||[]).forEach(e=>{if(inv.has(e.c))return;b+=signed(e);if(e.d===t)a+=signed(e)});
+  $("#todayLine").textContent=S.canAdd?"Today "+money(a)+" · Month "+money(b):""}
+function updateSave(){const b=$("#saveBtn");if(b.classList.contains("done")&&!F.amt)return;b.classList.remove("done");const n=parseFloat(F.amt);b.disabled=!(S.canAdd&&n>0&&F.cat);b.textContent=S.canAdd?"Save":"Waiting for storage…"}
 function updateAdd(){const a=$("#amt");const [ip,fp]=(F.amt||"0").split(".");const c=CURS[S.cur]||CURS.INR;
   a.textContent=c[0]+Number(ip||0).toLocaleString(c[1])+(F.amt.includes(".")?"."+(fp||""):"");a.classList.toggle("in",F.cr);
-  $("#amtLabel").textContent=F.cr?"Amount received":"Amount spent";$("#addTitle").hidden=!F.editId;
+  $("#amtLabel").textContent="Amount spent";$("#addTitle").hidden=true;renderToday();
   document.querySelectorAll("#typeSeg button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.cr==="1")===F.cr)));
   const t=today(),y=ymd(addDays(new Date(),-1));
   document.querySelectorAll("#daySeg button").forEach(b=>b.setAttribute("aria-pressed",String(F.date===(b.dataset.d==="0"?t:y))));
   const fd=$("#fDate");if(fd.value!==F.date)fd.value=F.date;fd.max=t;
-  $("#editRow").hidden=!F.editId;$("#delEdit").textContent=F.delArm?"Tap again to delete":"Delete";updateSave()}
+  updateSave()}
 function key(k){if(k==="back")F.amt=F.amt.slice(0,-1);
   else if(k==="."){if(!F.amt.includes("."))F.amt=(F.amt||"0")+"."}
   else{const [ip,fp]=F.amt.split(".");if(fp!==undefined?fp.length>=2:ip.length>=9)return;F.amt=F.amt==="0"?k:F.amt+k}
@@ -579,21 +655,14 @@ document.addEventListener("keydown",e=>{if(view!=="add"||/INPUT|SELECT|TEXTAREA/
 $("#typeSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){F.cr=b.dataset.cr==="1";updateAdd()}});
 $("#daySeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){F.date=ymd(addDays(new Date(),-Number(b.dataset.d)));updateAdd()}});
 $("#fDate").addEventListener("change",e=>{if(e.target.value)F.date=e.target.value;updateAdd()});
-$("#fNote").addEventListener("input",e=>{F.note=e.target.value});
-async function save(){const a=Math.round(parseFloat(F.amt)*100)/100;if(!(a>0)||!S.canWrite)return;
-  const mk=F.date.slice(0,7);const now=new Date();let t;const touched=new Set([mk]);
-  if(F.editId){const old=(S.months[F.editKey]||[]).find(x=>x.id===F.editId);const od=old?new Date(old.t):now;const d=fromYmd(F.date);t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),od.getHours(),od.getMinutes()).getTime();
-    S.months[F.editKey]=(S.months[F.editKey]||[]).filter(x=>x.id!==F.editId);touched.add(F.editKey)}
-  else{const d=fromYmd(F.date);t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),now.getHours(),now.getMinutes(),now.getSeconds()).getTime()}
-  const item={id:F.editId||uidGen(),a,c:F.cat,n:F.note.trim(),d:F.date,t,cr:F.cr};
-  (S.months[mk]=S.months[mk]||[]).push(item);
-  const wasEdit=!!F.editId;const label=(F.cr?"Received ":"Saved ")+money(a)+" · "+catOf(F.cat).name;
-  const back=F.back;resetForm();if(wasEdit)go(back);
-  const ok=await Promise.all([...touched].map(persistMonth));if(ok.every(Boolean))toast(wasEdit?"Entry changed":label)}
+$("#fNote").addEventListener("input",e=>{F.note=e.target.value;renderSug()});
+function save(){const a=Math.round(parseFloat(F.amt)*100)/100;if(!(a>0)||!S.canAdd||!F.cat)return;
+  const mk=F.date.slice(0,7),now=new Date(),d=fromYmd(F.date),t=new Date(d.getFullYear(),d.getMonth(),d.getDate(),now.getHours(),now.getMinutes(),now.getSeconds()).getTime();
+  const item={id:uidGen(),a,c:F.cat,n:F.note.trim(),d:F.date,t,cr:false};
+  (S.months[mk]=S.months[mk]||[]).push(item);const label=money(a)+" · "+catOf(F.cat).name;
+  resetForm();renderSug();renderToday();savedFx(label);entryOp(mk,item,null)}
+let fxT;function savedFx(label){const b=$("#saveBtn");clearTimeout(fxT);b.classList.add("done");b.textContent="✓ Saved "+label;fxT=setTimeout(()=>{b.classList.remove("done");updateSave()},1300)}
 $("#saveBtn").addEventListener("click",save);
-$("#cancelEdit").addEventListener("click",()=>{const b=F.back;resetForm();go(b)});
-$("#delEdit").addEventListener("click",async()=>{if(!F.delArm){F.delArm=true;updateAdd();return}
-  const k=F.editKey;S.months[k]=(S.months[k]||[]).filter(x=>x.id!==F.editId);const b=F.back;resetForm();go(b);if(await persistMonth(k))toast("Entry deleted")});
 const E={e:null,cat:null,cr:false};
 function drawEdit(){document.querySelectorAll("#eType button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.cr==="1")===E.cr)));
   $("#eChips").replaceChildren(...S.cats.map(c=>h("button",{class:"chip","aria-pressed":String(c.id===E.cat),onclick:()=>{E.cat=c.id;drawEdit()}},h("span",{text:c.icon}),h("span",{text:c.name}))));
@@ -605,21 +674,22 @@ $("#eAmt").addEventListener("input",ev=>{let v=ev.target.value.replace(/[^\d.]/g
 $("#eType").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){E.cr=b.dataset.cr==="1";drawEdit()}});
 $("#eCancel").addEventListener("click",closeEdit);
 $("#editBg").addEventListener("click",ev=>{if(ev.target.id==="editBg")closeEdit()});
-$("#eSave").addEventListener("click",async()=>{const e=E.e;if(!e||!S.canWrite)return;const a=Math.round(parseFloat($("#eAmt").value)*100)/100;if(!(a>0)){toast("Enter an amount above 0.");return}
+$("#eSave").addEventListener("click",()=>{const e=E.e;if(!e||!S.canAdd)return;const a=Math.round(parseFloat($("#eAmt").value)*100)/100;if(!(a>0)){toast("Enter an amount above 0.");return}
   let d=$("#eDate").value||e.d;if(d>today())d=today();const ok=e.d.slice(0,7),nk=d.slice(0,7),od=new Date(e.t),dd=fromYmd(d);
   const item={id:e.id,a,c:E.cat,n:$("#eNote").value.trim().slice(0,120),d,cr:E.cr,t:new Date(dd.getFullYear(),dd.getMonth(),dd.getDate(),od.getHours(),od.getMinutes(),od.getSeconds()).getTime()};
-  if(e.m)item.m=1;S.months[ok]=(S.months[ok]||[]).filter(x=>x.id!==e.id);(S.months[nk]=S.months[nk]||[]).push(item);
-  closeEdit();const m=$("#main"),st=m.scrollTop;renderAll();m.scrollTop=st;
-  const res=await Promise.all([...new Set([ok,nk])].map(persistMonth));if(res.every(Boolean))toast("Entry changed")});
+  if(e.m)item.m=1;
+  const old=(S.months[ok]||[]).find(x=>x.id===e.id)||e;S.months[ok]=(S.months[ok]||[]).filter(x=>x.id!==e.id);(S.months[nk]=S.months[nk]||[]).push(item);
+  closeEdit();const m=$("#main"),st=m.scrollTop;renderAll();m.scrollTop=st;toast("Entry changed");
+  if(ok===nk)entryOp(ok,item,old);else{entryOp(ok,null,old);entryOp(nk,item,null)}});
 
 /* slide actions */
 let openRow=null;
 const hideActs=r=>setTimeout(()=>{if(!r._pos&&r.parentNode)r.parentNode.classList.remove("on")},220);
 function closeOpen(){if(openRow){const r=openRow;r._disarm();r.style.transform="";r._pos=0;openRow=null;hideActs(r)}}
-async function removeEntry(e){const k=e.d.slice(0,7);S.months[k]=(S.months[k]||[]).filter(x=>x.id!==e.id);openRow=null;renderAll();if(await persistMonth(k))toast("Entry deleted")}
+function removeEntry(e){const k=e.d.slice(0,7),old=(S.months[k]||[]).find(x=>x.id===e.id)||e;S.months[k]=(S.months[k]||[]).filter(x=>x.id!==e.id);openRow=null;const m=$("#main"),st=m.scrollTop;renderAll();m.scrollTop=st;toast("Entry deleted");entryOp(k,null,old)}
 function swipeRow(e,cls,style,label,kids){const W=92;
   const row=h("button",{class:cls,style,"aria-label":label},kids);
-  const del=h("button",{class:"act dl",tabindex:"-1",onclick:()=>{if(!S.canWrite)return;if(!del._arm){del._arm=true;del.textContent="Tap again to delete";return}removeEntry(e)}},"Delete");
+  const del=h("button",{class:"act dl",tabindex:"-1",onclick:()=>{if(!S.canAdd)return;if(!del._arm){del._arm=true;del.textContent="Tap again to delete";return}removeEntry(e)}},"Delete");
   const wrap=h("div",{class:"swipe"},h("button",{class:"act ed",tabindex:"-1",onclick:()=>editEntry(e)},"Edit"),del,row);
   row._disarm=()=>{del._arm=false;del.textContent="Delete"};
   let x0=null,y0=0,dx=0,drag=false,base=0,moved=false;
@@ -629,16 +699,18 @@ function swipeRow(e,cls,style,label,kids){const W=92;
     dx=Math.max(-W,Math.min(W,base+d));row.style.transform="translateX("+dx+"px)"});
   const end=()=>{if(x0==null)return;x0=null;if(!drag)return;drag=false;row.style.transition="";const pos=dx<-W/2?-W:dx>W/2?W:0;row._pos=pos;row.style.transform=pos?"translateX("+pos+"px)":"";openRow=pos?row:null;if(pos>=0)row._disarm();if(!pos)hideActs(row)};
   row.addEventListener("pointerup",end);row.addEventListener("pointercancel",end);
-  row.addEventListener("click",ev=>{if(moved){moved=false;return}if(row._pos){closeOpen();return}if(cls!=="entry")editEntry(e)});
+  row.addEventListener("click",ev=>{if(moved){moved=false;return}if(row._pos)closeOpen()});
   return wrap}
 
 /* history */
-const H={range:"month",custom:null,limit:300};
+const H={range:"month",custom:null,limit:300,q:"",cat:""};
 function renderHistory(){
   document.querySelectorAll("#histSeg button").forEach(b=>b.setAttribute("aria-pressed",String(!H.custom&&b.dataset.r===H.range)));
   const chip=$("#histChip");chip.hidden=!H.custom;if(H.custom)chip.textContent=H.custom.label+"  ✕";
   const r=H.custom||periodRange(H.range,0,new Date());
-  const list=all().filter(e=>e.d>=r.from&&e.d<=r.to&&(!H.custom||!H.custom.cat||e.c===H.custom.cat)).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
+  const hc=$("#hcat"),sig=S.cats.map(c=>c.id+c.name).join("|");if(hc._sig!==sig){hc._sig=sig;hc.replaceChildren(h("option",{value:"",text:"All categories"}),...S.cats.map(c=>h("option",{value:c.id,text:c.icon+" "+c.name})));hc.value=S.cats.some(c=>c.id===H.cat)?H.cat:(H.cat="")}
+  const q=H.q.trim().toLowerCase(),qn=parseFloat(q.replace(/[^\d.]/g,"")),hit=e=>!q||(e.n||"").toLowerCase().includes(q)||catOf(e.c).name.toLowerCase().includes(q)||(isFinite(qn)&&e.a===qn);
+  const list=all().filter(e=>e.d>=r.from&&e.d<=r.to&&(!H.cat||e.c===H.cat)&&hit(e)).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
   const box=$("#histList");const kids=[];let sum=0,day=null,dayItems=[];
   const dsum={},inv=invIds();let isum=0;list.forEach(e=>{if(inv.has(e.c)){isum+=signed(e);return}dsum[e.d]=(dsum[e.d]||0)+signed(e);sum+=signed(e)});
   const flush=()=>{if(!day)return;const ds=dsum[day]||0;const d=fromYmd(day);
@@ -650,10 +722,12 @@ function renderHistory(){
         h("small",{text:e.n||(e.cr?"Money received":"")}),h("small",{class:"tm",text:new Date(e.t).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})})]))}};
   for(const e of list.slice(0,H.limit)){if(e.d!==day){flush();day=e.d;dayItems=[]}dayItems.push(e)}flush();
   if(list.length>H.limit)kids.push(h("button",{class:"ghost",style:"width:100%;margin:14px 0",onclick:()=>{H.limit+=300;renderHistory()}},"Show more entries ("+(list.length-H.limit)+" more)"));
-  if(!kids.length)kids.push(h("div",{class:"empty"},gotM||S.mode==="local"?"No entries in this period. Open Add to record the first one.":"Loading your entries…"));
+  if(!kids.length)kids.push(h("div",{class:"empty"},q||H.cat?"No entries match in this period.":S.canAdd?"No entries in this period. Open Add to record the first one.":"Loading your entries…"));
   box.replaceChildren(...kids);$("#histSum").textContent=money(sum);$("#histInv").textContent=isum>0?"Invested "+money(isum):""}
 $("#histSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){H.range=b.dataset.r;H.custom=null;H.limit=300;renderHistory();$("#main").scrollTop=0}});
 $("#histChip").addEventListener("click",()=>{H.custom=null;renderHistory()});
+let hqT;$("#hq").addEventListener("input",e=>{H.q=e.target.value;H.limit=300;clearTimeout(hqT);hqT=setTimeout(renderHistory,140)});
+$("#hcat").addEventListener("change",e=>{H.cat=e.target.value;H.limit=300;renderHistory();$("#main").scrollTop=0});
 
 /* insights */
 const I={p:"month",off:0};const D={cat:null,from:"",to:"",label:""};const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -711,7 +785,7 @@ function renderCategory(){const c=catOf(D.cat);
   $("#catIcon").textContent=c.icon;$("#catIcon").style.setProperty("--c",c.color);$("#catName").textContent=c.name;
   $("#catSum").textContent=money(list.reduce((s,e)=>s+signed(e),0));$("#catMeta").textContent=list.length+(list.length===1?" entry · ":" entries · ")+D.label;
   $("#catList").replaceChildren(...(list.length?list.map(e=>{const t=new Date(e.t);
-    return swipeRow(e,"entry drow","",(e.n||c.name)+" "+money(e.a)+". Tap to change. Slide left to delete.",[
+    return swipeRow(e,"entry drow","",(e.n||c.name)+" "+money(e.a)+". Slide right to change. Slide left to delete.",[
       h("b",{text:e.n||(e.cr?"Money received":c.name)}),h("span",{class:"a"+(e.cr?" in":""),text:(e.cr?"+":"")+money(e.a)}),
       h("small",{text:fromYmd(e.d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" · "+t.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})})])})
     :[h("div",{class:"empty"},"No entries for this category in this period.")]))}
@@ -729,8 +803,9 @@ function renderSetup(){
   const ns=all().filter(e=>e.m).length;$("#smpAdd").hidden=ns>0;$("#smpDel").hidden=!ns;$("#smpDel").textContent="Remove the "+ns.toLocaleString("en-IN")+" sample entries";
   try{const st=getComputedStyle(document.documentElement),pr=h("div",{style:"position:fixed;top:0;height:env(safe-area-inset-top);width:0"}),pb=h("div",{style:"position:fixed;top:0;height:env(safe-area-inset-bottom);width:0"});document.body.append(pr,pb);
     $("#diag").textContent="Display info: "+VER+" · window "+innerWidth+"×"+innerHeight+" · screen "+screen.width+"×"+screen.height+" · app "+$("#app").offsetHeight+" · insets "+pr.offsetHeight+"/"+pb.offsetHeight+" · home-screen app: "+(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches?"yes":"no");pr.remove();pb.remove()}catch(e){}
-  const lock=!S.canWrite;document.querySelectorAll("#v-setup button,#v-setup input,#v-setup select").forEach(el=>{if(lock)el.setAttribute("aria-disabled","true");else el.removeAttribute("aria-disabled")});
-  $("#v-setup").style.opacity=lock?".55":"";$("#v-setup").style.pointerEvents=lock?"none":""}
+  $("#v-setup").classList.toggle("lock",!S.canWrite);
+  document.querySelectorAll("#fsSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===fs)));
+  document.querySelectorAll("#bkSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.b===(bkOn()?"1":"0"))))}
 let dragging=false;
 function startDrag(ev,i){if(!S.canWrite||dragging)return;ev.preventDefault();const hd=ev.currentTarget,rows=[...$("#catEditList").children],row=rows[i],m=$("#main");
   const H=rows.length>1?rows[1].offsetTop-rows[0].offsetTop:row.offsetHeight;const y0=ev.clientY,sc0=m.scrollTop;let lastY=y0,to=i,raf=0;dragging=true;
@@ -747,6 +822,22 @@ function move(i,d){const j=i+d;[S.cats[i],S.cats[j]]=[S.cats[j],S.cats[i]];persi
 $("#curSel").addEventListener("change",e=>{S.cur=e.target.value;persistSettings()});
 function newCat(name){const k=name.toLowerCase();const g=Object.keys(ICON_GUESS).find(x=>k.includes(x));const c={id:"c"+uidGen(),name:name.slice(0,24),icon:g?ICON_GUESS[g]:"▫️",color:COLORS[S.cats.length%COLORS.length]};S.cats.push(c);return c}
 $("#addCat").addEventListener("click",()=>openSheet(null));
+$("#fsSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){fs=b.dataset.f;LS.set("exp.fs",fs);applyFs();renderSetup()}});
+$("#bkSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b){LS.set("exp.bk",b.dataset.b);renderSetup();checkBackup()}});
+$("#bkLater").addEventListener("click",()=>{LS.set("exp.bkNag",String(Date.now()));$("#bk").hidden=true});
+$("#bkGo").addEventListener("click",()=>{$("#bk").hidden=true;LS.set("exp.bkNag",String(Date.now()));$("#expBtn").click()});
+/* first-use steps */
+let onbDone=false,onbI=0;
+function firstUse(){if(onbDone)return;onbDone=true;onbI=0;$("#onb").hidden=false;applyFs();drawOnb()}
+function drawOnb(){const T=[["Select your currency","You can change it later in Setup."],["Set a monthly budget","This step is optional. Leave the field empty if you do not want a budget."],["Mark your investment categories","The app keeps investments and savings apart from spending."]];
+  $("#onbStep").textContent="Step "+(onbI+1)+" of 3";$("#onbH").textContent=T[onbI][0];$("#onbP").textContent=T[onbI][1];$("#onbBack").hidden=onbI===0;$("#onbNext").textContent=onbI===2?"Done":"Next";
+  const body=$("#onbBody");
+  if(onbI===0)body.replaceChildren(h("div",{class:"grp"},Object.keys(CURS).map(k=>h("button",{class:"grow","aria-pressed":String(S.cur===k),onclick:()=>{S.cur=k;drawOnb()}},h("span",{text:CURS[k][0].trim()+"  "+CURS[k][2]}),h("i",{text:S.cur===k?"✓":""})))));
+  else if(onbI===1){const inp=h("input",{class:"field",id:"onbBud",inputmode:"decimal",placeholder:"No budget",autocomplete:"off","aria-label":"Monthly budget amount",value:S.budget?String(S.budget):""});
+    inp.addEventListener("input",()=>{S.budget=Math.max(0,Math.round(parseFloat(inp.value.replace(/[^\d.]/g,""))||0))});body.replaceChildren(inp)}
+  else body.replaceChildren(h("div",{class:"grp"},S.cats.map(c=>h("button",{class:"grow","aria-pressed":String(!!c.inv),onclick:()=>{c.inv=!c.inv;drawOnb()}},h("span",{text:c.icon+"  "+c.name}),h("i",{text:c.inv?"✓ Investment":""})))))}
+$("#onbBack").addEventListener("click",()=>{if(onbI>0){onbI--;drawOnb()}});
+$("#onbNext").addEventListener("click",()=>{if(onbI<2){onbI++;drawOnb();return}$("#onb").hidden=true;persistSettings();chipOrder=null;renderAll(true);toast("Setup is complete")});
 $("#budIn").addEventListener("change",e=>{const v=Math.round(parseFloat(e.target.value.replace(/[^\d.]/g,""))||0);S.budget=Math.max(0,v);e.target.value=S.budget?String(S.budget):"";persistSettings();toast(S.budget?"Budget saved":"Budget removed")});
 
 let shCat=null,shColor=COLORS[0];
@@ -770,8 +861,8 @@ function buildCSV(){const rows=[["Date","Time","Type","Category","Amount","Note"
 $("#expBtn").addEventListener("click",async()=>{if(!all().some(e=>!e.m)){toast("There are no entries to export.");return}const csv=buildCSV();
   const name="expenses-"+today()+".csv";
   try{const file=new File(["\uFEFF"+csv],name,{type:"text/csv"});
-    if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==="AbortError")return}}
-    const a=h("a",{href:URL.createObjectURL(file),download:name});document.body.append(a);a.click();a.remove();toast("CSV file saved");return}catch(e){}
+    if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});LS.set("exp.bkAt",String(Date.now()));checkBackup();return}catch(e){if(e&&e.name==="AbortError")return}}
+    const a=h("a",{href:URL.createObjectURL(file),download:name});document.body.append(a);a.click();a.remove();LS.set("exp.bkAt",String(Date.now()));checkBackup();toast("CSV file saved");return}catch(e){}
   $("#expBox").hidden=false;$("#exportOut").value=csv;toast("Copy the text, then paste it into a .csv file.")});
 $("#copyCsv").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("#exportOut").value);toast("Copied")}catch(e){$("#exportOut").select();toast("Select all the text and copy it.")}});
 
@@ -822,6 +913,7 @@ $("#clrGo").addEventListener("click",async()=>{if(!S.canWrite)return;$("#clrBox"
   const ok=await persistMany(keys);if(S.mode==="local"){S.months={};saveLocal()}if(ok)toast("All entries deleted")});
 
 $("#updBtn").addEventListener("click",hardReload);$("#reloadBtn").addEventListener("click",()=>{toast("Reloading…");hardReload()});
+applyFs();
 window.addEventListener("hashchange",route);
 status();route();boot();
 })();
