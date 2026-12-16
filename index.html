@@ -295,6 +295,48 @@ nav a svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}nav a[aria-current=
 .invHead b{color:var(--ink);font:600 13px var(--body);letter-spacing:0}
 #insCats .catRow .nm small{font:500 11px var(--body);margin-left:8px;white-space:nowrap}
 </style>
+<style>
+/* trends (v12): charts below the category list */
+#trends summary{color:var(--dim);font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600;padding:10px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;border-top:1px solid var(--line)}
+#trends summary::-webkit-details-marker{display:none}
+#trends summary::after{content:"›";font-size:16px;letter-spacing:0;transition:transform .15s}
+#trends[open] summary::after{transform:rotate(90deg)}
+#trBody{display:flex;flex-direction:column;gap:12px;padding-bottom:6px}
+.tc{background:var(--panel);border-radius:12px;padding:12px 14px}
+:root[data-theme="slate"] .tc,:root[data-theme="sage"] .tc{box-shadow:0 0 0 1px var(--line)}
+.tcap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.tcap h3{font:600 11px var(--body);color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.tcap span{font-size:12.5px;font-weight:600;text-align:right}
+.tu{color:var(--bad)}.td{color:var(--in)}
+.tc svg{display:block;width:100%;height:auto;overflow:visible}
+.tc svg text{font:11px var(--body);fill:var(--dim)}.tc svg text.tv{fill:var(--ink);font-weight:600}
+.tc svg [data-off]{cursor:pointer}
+.tnote{color:var(--dim);font-size:13px;line-height:1.4}
+.trow{display:grid;grid-template-columns:1fr 84px auto;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.trow+.trow{border-top:1px solid var(--line)}
+.trow .tn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .ta{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;min-width:74px}.trow .ta small{display:block;font-size:11px;font-weight:500}
+.tleg{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+.tleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.tcal span,.tcal button{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font-size:10.5px;color:var(--dim);position:relative;overflow:hidden}
+.tcal .th{aspect-ratio:auto;height:14px;font-size:10px}
+.tcal button::before{content:"";position:absolute;inset:0;background:var(--gold);opacity:var(--o,0)}
+.tcal button b{position:relative;font-weight:500}
+.tcal button.l0{background:var(--raise)}.tcal button.l3 b,.tcal button.l4 b{color:var(--onacc);font-weight:600}
+.tcal .tf{border:1px dashed var(--line)}
+.ttop{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;padding:6px 0}
+.ttop span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttop b{font-weight:600;font-variant-numeric:tabular-nums}
+.ttop i{grid-column:1/-1;height:4px;border-radius:2px;background:var(--gold)}
+.tanim .tbar{transform-box:fill-box;transform-origin:bottom;animation:tgrow .6s cubic-bezier(.3,.8,.3,1) both}
+@keyframes tgrow{from{transform:scaleY(0)}}
+.tanim .tln{stroke-dasharray:1;animation:tdraw 1.1s ease-out both}
+@keyframes tdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.tanim .ttop i{transform-origin:left;animation:twide .6s cubic-bezier(.3,.8,.3,1) both}
+@keyframes twide{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.tanim *{animation:none!important}}
+</style>
 <section class="view" id="v-insights" hidden>
   <h1>Insights</h1>
   <div class="seg" id="insSeg"><button data-p="week">Week</button><button data-p="month">Month</button><button data-p="year">Year</button></div>
@@ -306,6 +348,7 @@ nav a svg{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}nav a[aria-current=
   </div>
   <div class="card" id="yearCard" hidden><h2>Monthly totals. Tap a month to open it.</h2><div id="yearBars"></div></div>
   <div id="insCatCard"><h2>By category</h2><div id="insCats"></div></div>
+  <details id="trends"><summary>Trends</summary><div id="trBody"></div></details>
 </section>
 
 <!-- CATEGORY DETAIL -->
@@ -641,7 +684,7 @@ async function boot(){
       else if(!/popup-closed|cancelled-popup/.test(c))msg.textContent="Sign-in did not work ("+(c||"unknown")+"). Try again."}});
   $("#signOut").addEventListener("click",()=>auth.signOut());
 }
-const VER="v11";
+const VER="v12";
 let updAt=0;
 async function checkUpdate(){if(location.protocol==="file:"||Date.now()-updAt<60000)return;updAt=Date.now();
   try{const r=await fetch(location.pathname+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const m=/const VER="v(\d+)"/.exec(await r.text());
@@ -828,7 +871,7 @@ function perLabel(r){const a=fromYmd(r.from),b=fromYmd(r.to);if(I.p==="year")ret
   return a.getDate()+" "+MON[a.getMonth()]+" to "+b.getDate()+" "+MON[b.getMonth()]+" "+b.getFullYear()}
 function renderInsights(){
   document.querySelectorAll("#insSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===I.p)));
-  const fx=RM?null:FX.ins,bars=[];
+  const fx=RM?null:FX.ins,bars=[];if(fx)TR.anim=true;
   const now=new Date(),r=periodRange(I.p,I.off,now),label=perLabel(r);$("#perLabel").textContent=label;if(fx==="roll")replay($("#perLabel"),"psw");$("#perNext").disabled=I.off>=0;
   const inv=invIds(),allIn=all().filter(e=>e.d>=r.from&&e.d<=r.to),list=allIn.filter(e=>!inv.has(e.c)),ilist=allIn.filter(e=>inv.has(e.c));
   const sumOf=a=>a.reduce((s,e)=>s+signed(e),0),total=sumOf(list),itotal=sumOf(ilist);
@@ -866,7 +909,92 @@ function renderInsights(){
   if(fx==="open")kids.slice(0,12).forEach((k,i)=>{if(!k.classList.contains("sk")){k.classList.add("rin");k.style.animationDelay=i*30+"ms"}});
   $("#insCats").replaceChildren(...kids);
   if(bars.length)requestAnimationFrame(()=>requestAnimationFrame(()=>bars.forEach(b=>{b[0].style[b[1]]=b[2]+"%"})));
+  try{renderTrends(r,now,inv,label)}catch(err){$("#trBody").replaceChildren(h("p",{class:"tnote",text:"The charts cannot show now."}))}
 }
+/* trends */
+const TR={anim:false};
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function short(v){const c=(CURS[S.cur]||CURS.INR)[0],a=Math.abs(v),f=x=>x.toFixed(1).replace(/\.0$/,"");
+  return c+(S.cur==="INR"&&a>=1e5?f(a/1e5)+"L":a>=1e6?f(a/1e6)+"M":a>=1000?f(a/1000)+"k":String(Math.round(a)))}
+function renderTrends(r,now,inv,label){const det=$("#trends"),box=$("#trBody");if(!det.open){box.replaceChildren();return}
+  const anim=TR.anim&&!RM;TR.anim=false;box.classList.toggle("tanim",anim);
+  const tdy=ymd(now),end=r.to>tdy?tdy:r.to,ad=fromYmd(end),ay=ad.getFullYear(),am=ad.getMonth(),W=340;
+  const mk=(y,m)=>{const d=new Date(y,m,1);return{k:d.getFullYear()+"-"+pad2(d.getMonth()+1),y:d.getFullYear(),m:d.getMonth()}};
+  const tot=(k,by)=>{let t=0;(S.months[k]||[]).forEach(e=>{if(inv.has(e.c))return;const v=signed(e);t+=v;if(by)by[e.c]=(by[e.c]||0)+v});return t};
+  const card=(title,fact,factCls,...kids)=>h("div",{class:"tc"},h("div",{class:"tcap"},h("h3",{text:title}),fact?h("span",{class:factCls||null,text:fact}):null),...kids);
+  const svg=(hgt,inner)=>{const d=h("div");d.innerHTML='<svg viewBox="0 0 '+W+" "+hgt+'" role="img">'+inner+"</svg>";return d.firstChild};
+  const note=t=>h("p",{class:"tnote",text:t});
+  const out=[];
+  // A month on month
+  const part=end===tdy&&ad.getDate()<new Date(ay,am+1,0).getDate(),cut=part?ad.getDate():31;
+  const ms=[];for(let i=5;i>=0;i--){const x=mk(ay,am-i);x.by={};x.bd={};x.t=tot(x.k,x.by);(S.months[x.k]||[]).forEach(e=>{if(!inv.has(e.c)&&+e.d.slice(8)<=cut)x.bd[e.c]=(x.bd[e.c]||0)+signed(e)});ms.push(x)}
+  const hasAny=ms.some(x=>x.t>0);
+  {const prev=ms.slice(0,5).filter(x=>x.t>0),avg=prev.length?prev.reduce((a,x)=>a+x.t,0)/prev.length:0,mx=Math.max(1,avg,...ms.map(x=>x.t))*1.08,H=120,bw=32,gap=(W-bw*6)/6;let g="";
+    ms.forEach((x,i)=>{const hh=Math.max(0,x.t)/mx*H,X=gap/2+i*(bw+gap),cur=i===5,off=(x.y-now.getFullYear())*12+(x.m-now.getMonth());
+      g+='<g data-off="'+off+'"><rect x="'+(X-gap/2)+'" y="0" width="'+(bw+gap)+'" height="'+(H+40)+'" fill="transparent"/>'+
+        (x.t>0?'<rect class="tbar" style="animation-delay:'+i*50+'ms" x="'+X+'" y="'+(H-hh+18)+'" width="'+bw+'" height="'+hh+'" rx="4" fill="'+(cur?"var(--gold)":"var(--mute)")+'"/><text'+(cur?' class="tv"':"")+' x="'+(X+bw/2)+'" y="'+(H-hh+12)+'" text-anchor="middle">'+short(x.t)+"</text>":"")+
+        '<text x="'+(X+bw/2)+'" y="'+(H+34)+'" text-anchor="middle">'+MON[x.m]+"</text></g>"});
+    if(avg>0){const y=H-avg/mx*H+18;g+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 4" opacity=".5"/>'}
+    const el=svg(H+38,g);el.setAttribute("aria-label","Spending for each of the last 6 months");
+    el.addEventListener("click",ev=>{const t=ev.target.closest("[data-off]");if(!t)return;I.p="month";I.off=Math.min(0,+t.dataset.off);FX.ins="roll";renderInsights();FX.ins=null;$("#main").scrollTop=0});
+    out.push(card("Month on month",avg>0?"Average "+money(Math.round(avg)):"",null,hasAny?el:note("No spending in these 6 months.")))}
+  // B year on year
+  {const cur=[],prv=[];let a=0,b=0;for(let m=0;m<12;m++){b+=tot((ay-1)+"-"+pad2(m+1));prv.push(b);if(m<=am){a+=tot(ay+"-"+pad2(m+1));cur.push(a)}}
+    if(b<=0)out.push(card("Year on year","",null,note("This chart needs entries from "+(ay-1)+" and "+ay+".")));
+    else{const lim=(ay-1)+end.slice(4);let same=0;all().forEach(e=>{if(!inv.has(e.c)&&e.d>=(ay-1)+"-01-01"&&e.d<=lim)same+=signed(e)});
+      const df=a-same,H=120,mx=Math.max(1,a,b)*1.05,X=i=>8+i*(W-58)/11,Y=v=>H-v/mx*H+8,P=d=>d.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+      let g='<path class="tln" pathLength="1" d="'+P(prv)+'" fill="none" stroke="var(--mute)" stroke-width="2"/><path class="tln" pathLength="1" d="'+P(cur)+'" fill="none" stroke="var(--gold)" stroke-width="2.5"/>'+
+        '<circle cx="'+X(cur.length-1)+'" cy="'+Y(a)+'" r="4" fill="var(--gold)"/><text x="'+(X(11)+7)+'" y="'+(Y(b)+4)+'">'+(ay-1)+'</text><text class="tv" x="'+(X(cur.length-1)+7)+'" y="'+(Y(a)+(cur.length===12&&Math.abs(Y(a)-Y(b))<13?(a>b?-6:16):4))+'">'+ay+"</text>";
+      "JFMAMJJASOND".split("").forEach((c,i)=>{g+='<text x="'+X(i)+'" y="'+(H+26)+'" text-anchor="middle">'+c+"</text>"});
+      const el=svg(H+30,g);el.setAttribute("aria-label","Running total of "+ay+" against "+(ay-1));
+      out.push(card("Year on year",Math.abs(df)<1?"Same as "+(ay-1):(df>0?"▲ ":"▼ ")+money(Math.abs(df))+(df>0?" above ":" below ")+(ay-1),df>0?"tu":"td",el))}}
+  // C category trend, D category mix
+  const t6={};ms.forEach(x=>{for(const id in x.by)t6[id]=(t6[id]||0)+x.by[id]});const rank=Object.keys(t6).filter(id=>t6[id]>0).sort((x,y)=>t6[y]-t6[x]);
+  if(rank.length){const rows=rank.slice(0,5).map(id=>{const c=catOf(id),v=ms.map(x=>Math.max(0,x.bd[id]||0)),mn=Math.min(...v),mx=Math.max(...v),Y=x=>24-(x-mn)/((mx-mn)||1)*20,
+        pa=v.map((x,i)=>(i?"L":"M")+(4+i*15.2)+" "+Y(x).toFixed(1)).join(" "),pavg=v.slice(0,5).reduce((a,x)=>a+x,0)/5,pc=pavg>0?Math.round((v[5]-pavg)/pavg*100):null;
+      const sp=h("span");sp.innerHTML='<svg viewBox="0 0 84 28" aria-hidden="true"><path class="tln" pathLength="1" d="'+pa+'" fill="none" stroke="'+c.color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="'+Y(v[5]).toFixed(1)+'" r="3" fill="'+c.color+'"/></svg>';
+      return h("div",{class:"trow"},h("span",{class:"tn",text:c.icon+" "+c.name}),sp,h("span",{class:"ta"},money(v[5]),pc==null?h("small",{style:"color:var(--dim)",text:"new"}):pc===0?h("small",{style:"color:var(--dim)",text:"no change"}):h("small",{class:pc>0?"tu":"td",text:(pc>0?"▲ ":"▼ ")+Math.abs(pc)+"%"})))});
+    out.push(card("Category trend",(part?"First "+cut+" days":MON[am])+" against average",null,...rows));
+    const top=rank.slice(0,3),segs=top.map(id=>{const c=catOf(id);return[c.name,c.color,id]}).concat([["Other","var(--mute)",null]]),H=110,bw=32,gap=(W-bw*6)/6;let g="";
+    ms.forEach((x,i)=>{const X=gap/2+i*(bw+gap);let y=H+4;
+      if(x.t>0){const known=top.reduce((a,id)=>a+Math.max(0,x.by[id]||0),0);segs.forEach(sg=>{const v=sg[2]?Math.max(0,x.by[sg[2]]||0):Math.max(0,x.t-known),hh=v/x.t*H;if(hh<=0)return;y-=hh;g+='<rect x="'+X+'" y="'+(y+1).toFixed(1)+'" width="'+bw+'" height="'+Math.max(1,hh-2).toFixed(1)+'" rx="3" fill="'+sg[1]+'"/>'})}
+      g+='<text x="'+(X+bw/2)+'" y="'+(H+22)+'" text-anchor="middle">'+MON[x.m]+"</text>"});
+    const el=svg(H+26,g);el.setAttribute("aria-label","Share of spending for each category, for each of the last 6 months");
+    out.push(card("Category mix","Share of each month",null,el,h("div",{class:"tleg"},segs.map(sg=>h("span",{},h("i",{style:"background:"+sg[1]}),sg[0])))))}
+  // E calendar
+  {const k=ay+"-"+pad2(am+1),dim=new Date(ay,am+1,0).getDate(),day={};(S.months[k]||[]).forEach(e=>{if(!inv.has(e.c))day[e.d]=(day[e.d]||0)+signed(e)});
+    let mx=0,md="";for(const d in day)if(day[d]>mx){mx=day[d];md=d}
+    const cells="SMTWTFS".split("").map(c=>h("span",{class:"th",text:c}));for(let i=new Date(ay,am,1).getDay();i>0;i--)cells.push(h("span"));
+    for(let d=1;d<=dim;d++){const ds=k+"-"+pad2(d),v=day[ds]||0;if(ds>tdy){cells.push(h("span",{class:"tf",text:d}));continue}
+      const lv=v<=0||mx<=0?0:Math.min(4,1+Math.floor(Math.sqrt(v/mx)*3.999));
+      cells.push(h("button",{class:"l"+lv,style:"--o:"+[0,.22,.45,.72,1][lv],"aria-label":d+" "+MON[am]+": "+money(v)+". Show the entries.",onclick:()=>{H.custom={from:ds,to:ds,label:d+" "+MON[am]+" "+ay};H.limit=300;go("history")}},h("b",{text:d})))}
+    out.push(card("Days of "+MON[am]+" "+ay,mx>0?"Highest: "+(+md.slice(8))+" "+MON[am]+" · "+money(mx):"",null,h("div",{class:"tcal"},cells),h("p",{class:"tnote",style:"margin-top:8px;font-size:12px",text:"A stronger colour means more spending. Tap a day to see its entries."})))}
+  // F day of the week
+  {const from=ymd(addDays(ad,-83)),sum=Array(7).fill(0);all().forEach(e=>{if(!inv.has(e.c)&&e.d>=from&&e.d<=end)sum[fromYmd(e.d).getDay()]+=signed(e)});
+    const v=sum.map(x=>Math.max(0,x)/12),mx=Math.max(...v);
+    if(mx>0){const ti=v.indexOf(mx),H=100,bw=28,gap=(W-bw*7)/7;let g="";
+      v.forEach((x,i)=>{const hh=x/mx*H/1.08,X=gap/2+i*(bw+gap),top=i===ti;g+='<rect class="tbar" style="animation-delay:'+i*45+'ms" x="'+X+'" y="'+(H-hh+18)+'" width="'+bw+'" height="'+Math.max(1,hh)+'" rx="4" fill="'+(top?"var(--gold)":"var(--mute)")+'"/><text'+(top?' class="tv"':"")+' x="'+(X+bw/2)+'" y="'+(H-hh+12)+'" text-anchor="middle">'+short(x)+'</text><text x="'+(X+bw/2)+'" y="'+(H+34)+'" text-anchor="middle">'+DAYS[i].slice(0,3)+"</text>"});
+      const el=svg(H+38,g);el.setAttribute("aria-label","Average spending for each day of the week, last 12 weeks");
+      out.push(card("Day of the week",DAYS[ti]+" is highest",null,el,h("p",{class:"tnote",style:"margin-top:6px;font-size:12px",text:"Average for each day, last 12 weeks."})))}}
+  // G budget pace
+  if(!(S.budget>0))out.push(card("Budget pace","",null,note("Set a monthly budget in Setup to see this chart.")));
+  else{const k=ay+"-"+pad2(am+1),dim=new Date(ay,am+1,0).getDate(),isCur=k===tdy.slice(0,7),last=isCur?now.getDate():dim,dd=Array(dim+1).fill(0);
+    (S.months[k]||[]).forEach(e=>{if(!inv.has(e.c))dd[+e.d.slice(8)]+=signed(e)});
+    const cum=[];let c=0;for(let d=1;d<=last;d++){c+=dd[d];cum.push(c)}
+    const B=S.budget,H=120,mx=Math.max(B,c)*1.06,X=d=>8+(d-1)*(W-56)/(dim-1),Y=v=>H-Math.max(0,v)/mx*H+8,pace=B*last/dim,df=c-(isCur?pace:B),over=df>0,col=over?"var(--bad)":"var(--in)";
+    let g='<line x1="'+X(1)+'" y1="'+Y(B/dim)+'" x2="'+X(dim)+'" y2="'+Y(B)+'" stroke="var(--dim)" stroke-width="1.5" stroke-dasharray="3 5"/><text x="'+(X(dim)+5)+'" y="'+(Y(B)+4)+'">'+short(B)+"</text>"+
+      '<path class="tln" pathLength="1" d="'+cum.map((v,i)=>(i?"L":"M")+X(i+1).toFixed(1)+" "+Y(v).toFixed(1)).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/><circle cx="'+X(last)+'" cy="'+Y(c)+'" r="4" fill="'+col+'"/>';
+    if(isCur&&last<dim-4)g+='<text class="tv" x="'+(X(last)+8)+'" y="'+(Y(c)+(over?-6:15))+'">'+short(c)+"</text>";
+    [1,8,15,22,dim].forEach(d=>{g+='<text x="'+X(d)+'" y="'+(H+26)+'" text-anchor="middle">'+d+"</text>"});
+    const el=svg(H+30,g);el.setAttribute("aria-label","Spending through "+MON[am]+" against the budget");
+    out.push(card("Budget pace",money(Math.abs(Math.round(df)))+(isCur?(over?" above pace":" below pace"):(over?" over budget":" under budget")),over?"tu":"td",el,h("p",{class:"tnote",style:"margin-top:6px;font-size:12px",text:"The dotted line is an even pace to "+money(B)+"."})))}
+  // H top 5
+  {const m=new Map();all().forEach(e=>{if(inv.has(e.c)||e.d<r.from||e.d>r.to)return;const nm=(e.n||"").trim()||catOf(e.c).name,kk=nm.toLowerCase(),o=m.get(kk)||{n:nm,t:0};o.t+=signed(e);m.set(kk,o)});
+    const list=[...m.values()].filter(o=>o.t>0).sort((x,y)=>y.t-x.t).slice(0,5);
+    out.push(card("Top 5",label,null,...(list.length?list.map((o,i)=>h("div",{class:"ttop"},h("span",{text:(i+1)+". "+o.n}),h("b",{text:money(o.t)}),h("i",{style:"width:"+Math.max(2,o.t/list[0].t*100)+"%;animation-delay:"+i*60+"ms"}))):[note("No spending in this period.")])))}
+  box.replaceChildren(...out)}
+try{$("#trends").open=localStorage.getItem("exp.tr")==="1"}catch(e){}
+$("#trends").addEventListener("toggle",()=>{const o=$("#trends").open;try{localStorage.setItem("exp.tr",o?"1":"0")}catch(e){}TR.anim=o;if(view==="insights")renderInsights()});
 function prevSpan(r,now){const pr=periodRange(I.p,I.off-1,now),a=fromYmd(pr.from);let to=pr.to,nm=I.p==="year"?String(a.getFullYear()):I.p==="month"?MON[a.getMonth()]:I.off===0?"last week":"the week before";
   if(I.off===0){const t=ymd(now);
     if(I.p==="year")to=a.getFullYear()+t.slice(4);
